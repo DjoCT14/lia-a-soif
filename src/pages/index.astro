@@ -1,0 +1,239 @@
+---
+import '../styles/global.css';
+import data from '../data/empreinte.json';
+
+const fr = (n: number, d = 0) => n.toLocaleString('fr-CH', { minimumFractionDigits: d, maximumFractionDigits: d });
+const s = data.scenarios;
+const tokensM = data.tokens_total / 1e6;
+const t = data.tokens_par_modele;
+const cacheLu = Object.values(t).reduce((a: number, m: any) => a + m.cache_read, 0);
+const partCache = Math.round((cacheLu / data.tokens_total) * 100);
+
+const gabarit = `Contexte : je suis étudiant·e en 3e année et je prépare un exposé oral de 5 minutes.
+Tâche : résume le texte ci-dessous en 5 points pour un public non spécialiste.
+Format : une liste à puces, 15 mots maximum par point, ton neutre.
+Exemple : « Les ménages relancent l'IA sans voir le coût : l'effet est invisible. »
+Texte : [coller le texte ici]`;
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L'IA a soif. — Prompte moins. Prompte mieux.</title>
+  <meta name="description" content="Campagne étudiante pour un usage sobre de l'IA générative à l'UNIL. Un projet fait avec l'IA, qui publie sa propre empreinte." />
+  <link rel="icon" href={`${import.meta.env.BASE_URL}/favicon.svg`} type="image/svg+xml" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#haut">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 10.2 5 15a7 7 0 0014 0C19 10.2 12 2 12 2z"/></svg>
+        L'IA a soif.
+      </a>
+      <nav aria-label="Sections">
+        <a href="#reflexes">Réflexes</a>
+        <a href="#calculateur">Calculateur</a>
+        <a href="#facture">Notre facture</a>
+        <a href="#methode">Méthode</a>
+        <a href="#atelier">Atelier</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="haut">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">Campagne étudiante · UNIL · Réduire le gaspillage numérique</p>
+        <h1>Ce projet a été fait à 100 % par une IA.</h1>
+        <p class="bignum">≈ {fr(s.central.litres, 2)} <small>litres d'eau</small></p>
+        <p class="lead">C'est ce que sa fabrication a consommé, d'après notre propre mesure : {fr(tokensM, 1)} millions de tokens, ≈ {fr(s.central.wh)} Wh, ≈ {fr(s.central.g_co2e)} g de CO₂e. Estimation, fourchette {fr(s.bas.litres, 1)} à {fr(s.haut.litres, 1)} L.</p>
+        <p>Une requête, c'est quelques gouttes. Dix-sept mille étudiant·e·s qui relancent dix fois, c'est une autre histoire.</p>
+        <p class="sig">Prompte moins. Prompte mieux.</p>
+        <p style="margin-top:2rem"><a class="btn" href="#calculateur">Combien a bu ton prompt ?</a></p>
+      </div>
+    </section>
+
+    <section id="reflexes">
+      <div class="wrap">
+        <p class="eyebrow">01 · Trois réflexes</p>
+        <h2>Mieux demander, c'est moins consommer.</h2>
+        <p>Un même résumé, deux manières de le demander. Le second obtient une meilleure réponse en une seule requête.</p>
+        <div class="grid two">
+          <div class="card">
+            <span class="tag alt">Avant</span>
+            <ul class="chat">
+              <li>« Résume ce texte. »</li>
+              <li>« Plus court. »</li>
+              <li>« Non, en points. »</li>
+              <li>« Pour un oral. »</li>
+              <li>« Ajoute des chiffres. »</li>
+            </ul>
+            <p class="note" style="margin-top:1rem">5 requêtes, chacune relit toute la conversation.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Après</span>
+            <p style="font-size:.95rem">Un seul message avec le contexte, la tâche, le format et un exemple (gabarit ci-dessous).</p>
+            <p class="note">1 requête.</p>
+          </div>
+        </div>
+
+        <div class="reflex"><div class="n">1</div><div><h3>Un bon prompt plutôt que dix relances</h3><p>Donne le contexte, le format et un exemple dès la première demande.</p></div></div>
+        <div class="reflex"><div class="n">2</div><div><h3>Nouvelle tâche, nouveau chat</h3><p>Une longue conversation oblige le modèle à relire tout le contexte à chaque tour : le coût augmente avec sa longueur.</p></div></div>
+        <div class="reflex"><div class="n">3</div><div><h3>Mode rapide pour les tâches simples</h3><p>Garde les modes de raisonnement pour ce qui le mérite : les plus gourmands dépassent 29 Wh par long prompt, plus de 65 fois les plus sobres.</p></div></div>
+
+        <h3 style="margin-top:2.5rem">Le gabarit à copier</h3>
+        <pre class="tpl" id="tpl">{gabarit}</pre>
+        <button class="btn ghost" id="copier" type="button">Copier le gabarit</button>
+        <span class="ok" id="copie" role="status" style="margin-left:.75rem"></span>
+      </div>
+    </section>
+
+    <section id="calculateur">
+      <div class="wrap">
+        <p class="eyebrow">02 · Calculateur</p>
+        <h2>Combien a bu ton prompt ?</h2>
+        <p>Le calcul se fait dans ton navigateur : rien n'est envoyé, rien n'est enregistré.</p>
+        <form id="calc" onsubmit="return false">
+          <label for="type">Type de demande</label>
+          <select id="type">
+            <option value="court">Question simple</option>
+            <option value="long">Long texte ou long document</option>
+            <option value="agent">Conversation longue ou agent</option>
+            <option value="image">Génération d'image</option>
+          </select>
+          <label for="rel">Nombre de relances : <strong id="relv">10</strong></label>
+          <input type="range" id="rel" min="0" max="30" value="10" />
+          <label class="check"><input type="checkbox" id="same" checked /> Toutes dans la même conversation</label>
+        </form>
+        <div class="out" aria-live="polite">
+          <div class="big"><span id="o-ml">–</span> mL d'eau</div>
+          <p class="sub"><span id="o-wh">–</span> Wh · <span id="o-g">–</span> g CO₂e · fourchette <span id="o-range">–</span></p>
+          <p id="o-cmp"></p>
+          <p id="o-scale" class="note"></p>
+        </div>
+        <p class="note">Estimation de la même méthode que notre facture (voir plus bas). Hypothèse pédagogique : dans une même conversation, chaque tour coûte 10 % de plus que le précédent, car le contexte à relire s'allonge.</p>
+      </div>
+    </section>
+
+    <section id="facture">
+      <div class="wrap">
+        <p class="eyebrow">03 · Notre facture</p>
+        <h2>L'arroseur arrosé.</h2>
+        <p>Cette campagne a été conçue avec Claude (Anthropic) et ses visuels avec Nano Banana Pro (Google). Nous avons mesuré ce que cela a coûté, au lieu de le cacher.</p>
+        <table>
+          <thead><tr><th>Scénario</th><th>Énergie</th><th>Eau</th><th>CO₂e</th></tr></thead>
+          <tbody>
+            <tr><td>Bas</td><td>{fr(s.bas.wh)} Wh</td><td>{fr(s.bas.litres, 2)} L</td><td>{fr(s.bas.g_co2e)} g</td></tr>
+            <tr class="c"><td>Central</td><td>{fr(s.central.wh)} Wh</td><td>{fr(s.central.litres, 2)} L</td><td>{fr(s.central.g_co2e)} g</td></tr>
+            <tr><td>Haut</td><td>{fr(s.haut.wh)} Wh</td><td>{fr(s.haut.litres, 2)} L</td><td>{fr(s.haut.g_co2e)} g</td></tr>
+          </tbody>
+        </table>
+        <p>{fr(tokensM, 1)} millions de tokens, {data.requetes} requêtes, {data.recherches_web} recherches web, {data.images} images générées. Environ {partCache} % des tokens viennent du <strong>contexte relu</strong> à chaque tour d'une longue session : exactement ce que vise le réflexe 2.</p>
+        <p class="note">Les chiffres sont mis à jour avant chaque présentation. Ils n'incluent pas l'usage d'IA hors outils mesurés tant qu'il n'est pas déclaré.</p>
+        <details>
+          <summary>Et ce site ?</summary>
+          <p style="margin-top:.75rem">Il a été créé avec Claude Code. Son empreinte propre sera ajoutée ici une fois la session de création mesurée. Côté poids : aucune image, aucune police téléchargée, aucun traceur, quelques ko de JavaScript pour le calculateur seulement. L'affichage sombre suit le réglage de ton appareil.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="methode">
+      <div class="wrap">
+        <p class="eyebrow">04 · Méthode et limites</p>
+        <h2>Ce que nous savons, et ce que nous ne savons pas.</h2>
+        <p>Énergie = tokens × énergie par token × surcoût d'infrastructure. Eau = énergie × litres par kWh. CO₂e = énergie × intensité carbone. Trois scénarios (bas, central, haut) encadrent l'incertitude.</p>
+        <ul>
+          <li><strong>Aucun fournisseur ne publie</strong> de chiffre d'énergie par requête pour ces modèles. Tout repose sur des transpositions et des hypothèses.</li>
+          <li>L'eau varie selon le périmètre : refroidissement sur site, production d'électricité, cycle de vie complet.</li>
+          <li>Nous ne comptons <strong>ni la fabrication des puces, ni l'entraînement</strong>, ni ton ordinateur, ni le réseau.</li>
+          <li>Une requête simple pèse peu. Ce sont les usages lourds et répétés qui comptent, et leur croissance.</li>
+        </ul>
+        <h3 style="margin-top:2rem">Sources</h3>
+        <ol class="refs">
+          <li>Epoch AI (2025), énergie par requête de ChatGPT.</li>
+          <li>Couch (2026), estimations de consommation par token.</li>
+          <li>Luccioni et al. (2024), coût énergétique de la génération d'images.</li>
+          <li>Jegham et al. (2025), consommation comparée de modèles d'IA.</li>
+          <li>Li et al. (2025), empreinte hydrique de l'IA.</li>
+          <li>Google (2025), rapport environnemental.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="atelier">
+      <div class="wrap">
+        <p class="eyebrow">05 · Atelier</p>
+        <h2>Prompter mieux, en 30 minutes.</h2>
+        <p>Un atelier pratique pendant la Sustainability Week (début mars 2027, dates à confirmer). Démonstration : ce formulaire n'envoie rien.</p>
+        <form id="atelier-form">
+          <label for="nom">Prénom</label>
+          <input type="text" id="nom" autocomplete="off" />
+          <label for="mail">Adresse e-mail</label>
+          <input type="email" id="mail" autocomplete="off" />
+          <p style="margin-top:1.25rem"><button class="btn" type="submit">Me prévenir</button></p>
+          <p class="ok" id="atelier-ok" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Projet étudiant de HEC Lausanne (Principes de marketing), groupe 30. Campagne fictive à but non lucratif, présentée en cours. Ce site, les textes et les calculs ont été réalisés avec l'aide de l'IA (Claude Opus 5.5) puis relus par le groupe.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Facteurs de la méthode v3 (note 07). Wh par requête, déjà multipliés par le surcoût k (1,1 / 1,2 / 2,4).
+    const WH = { court: [0.33, 0.36, 0.72], long: [2.75, 3.0, 24], agent: [8.5, 9.3, 36], image: [3.3, 7.2, 36] } as Record<string, number[]>;
+    const WUE = [1.1, 2.5, 4.2]; // L/kWh
+    const CI = [0.13, 0.37, 0.45]; // kg CO2e/kWh
+    const GROWTH = 0.1;
+    const $ = (id: string) => document.getElementById(id) as HTMLElement & HTMLInputElement;
+    const fmt = (n: number, d = 0) => n.toLocaleString('fr-CH', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+    function wh(type: string, requests: number, same: boolean, sc: number) {
+      const base = WH[type][sc];
+      return same ? base * (requests + (GROWTH * requests * (requests - 1)) / 2) : base * requests;
+    }
+
+    function calc() {
+      const type = $('type').value;
+      const rel = Number($('rel').value);
+      const same = $('same').checked;
+      $('relv').textContent = String(rel);
+      const n = rel + 1;
+      const w = [0, 1, 2].map((s) => wh(type, n, same, s));
+      const ml = w.map((x, s) => x * WUE[s]);
+      const g = w.map((x, s) => x * CI[s]);
+      $('o-ml').textContent = fmt(ml[1], ml[1] < 10 ? 1 : 0);
+      $('o-wh').textContent = fmt(w[1], 1);
+      $('o-g').textContent = fmt(g[1], 1);
+      $('o-range').textContent = `${fmt(ml[0], 1)} à ${fmt(ml[2], 1)} mL`;
+      const one = wh(type, 1, true, 1);
+      const saved = w[1] - one;
+      $('o-cmp').textContent = rel === 0
+        ? 'Un seul prompt : c\'est déjà le bon réflexe.'
+        : `Un bon prompt dès la première fois : ${fmt(one, 1)} Wh au lieu de ${fmt(w[1], 1)} Wh, soit ${fmt(saved, 1)} Wh évités.`;
+      const verres = (ml[1] * 17000) / 200;
+      $('o-scale').textContent = `Si 17 000 étudiant·e·s de l'UNIL le faisaient une fois : ≈ ${fmt((ml[1] * 17000) / 1000, 0)} L d'eau, soit ≈ ${fmt(verres, 0)} verres de 2 dl.`;
+    }
+    ['type', 'rel', 'same'].forEach((id) => $(id).addEventListener('input', calc));
+    calc();
+
+    $('copier').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('tpl').textContent || '');
+        $('copie').textContent = 'Copié.';
+      } catch {
+        $('copie').textContent = 'Sélectionne le texte et copie-le à la main.';
+      }
+    });
+    $('atelier-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      $('atelier-ok').textContent = 'Merci. Il s\'agit d\'une démonstration : rien n\'a été envoyé. Les inscriptions ouvriront en mars 2027.';
+    });
+  </script>
+</body>
+</html>
