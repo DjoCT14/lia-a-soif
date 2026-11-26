@@ -123,7 +123,7 @@ Texte : [coller le texte ici]`;
       <div class="wrap">
         <p class="eyebrow">03 · Notre facture</p>
         <h2>L'arroseur arrosé.</h2>
-        <p>Cette campagne a été conçue avec Claude (Anthropic) et ses visuels avec Nano Banana Pro (Google). Nous avons mesuré ce que cela a coûté, au lieu de le cacher.</p>
+        <p>Cette campagne et ce site ont été conçus avec Claude (Anthropic), les visuels avec Nano Banana Pro (Google). Nous avons mesuré ce que cela a coûté, au lieu de le cacher.</p>
         <table>
           <thead><tr><th>Scénario</th><th>Énergie</th><th>Eau</th><th>CO₂e</th></tr></thead>
           <tbody>
@@ -136,7 +136,7 @@ Texte : [coller le texte ici]`;
         <p class="note">Les chiffres sont mis à jour avant chaque présentation. Ils n'incluent pas l'usage d'IA hors outils mesurés tant qu'il n'est pas déclaré.</p>
         <details>
           <summary>Et ce site ?</summary>
-          <p style="margin-top:.75rem">Il a été créé avec Claude Code (conception, code et vérifications). Au 26 novembre 2026, sa création représente {fr(site.tokens_total / 1e6, 1)} millions de tokens et {site.requetes} requêtes : ≈ {fr(sc.central.wh)} Wh, ≈ {fr(sc.central.litres, 2)} L d'eau et ≈ {fr(sc.central.g_co2e)} g de CO₂e (fourchette {fr(sc.bas.litres, 2)} à {fr(sc.haut.litres, 1)} L), soit environ {partSite} % de la facture ci-dessus.</p>
+          <p style="margin-top:.75rem">Il a été créé avec Claude Code (conception, code et vérifications). Au 26 novembre 2026, sa création représente {fr(site.tokens_total / 1e6, 1)} millions de tokens et {site.requetes} requêtes : ≈ {fr(sc.central.wh)} Wh, ≈ {fr(sc.central.litres, 2)} L d'eau et ≈ {fr(sc.central.g_co2e)} g de CO₂e (fourchette {fr(sc.bas.litres, 2)} à {fr(sc.haut.litres, 1)} L), soit environ {partSite} % du total ci-dessus, dont elle fait partie.</p>
           <p>Côté poids : aucune image, aucune police téléchargée, aucun traceur, quelques ko de JavaScript pour le calculateur seulement. L'affichage sombre suit le réglage de ton appareil.</p>
         </details>
       </div>

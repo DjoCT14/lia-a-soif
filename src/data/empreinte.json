@@ -2,21 +2,27 @@
   "methode": "v3",
   "tokens_par_modele": {
     "claude-opus-5-5": {
-      "input": 246,
-      "output": 180594,
-      "cache_read": 32472673,
-      "cache_write": 403358
+      "input": 286,
+      "output": 195969,
+      "cache_read": 35826906,
+      "cache_write": 481863
     },
     "claude-haiku-5-5": {
       "input": 10,
       "output": 6982,
       "cache_read": 16150,
       "cache_write": 52328
+    },
+    "claude-sonnet-5-5": {
+      "input": 82,
+      "output": 32739,
+      "cache_read": 5459255,
+      "cache_write": 163021
     }
   },
-  "tokens_total": 33132341,
-  "requetes": 118,
-  "recherches_web": 27,
+  "tokens_total": 42235591,
+  "requetes": 174,
+  "recherches_web": 28,
   "declare": {
     "image": 10
   },
@@ -27,34 +33,34 @@
   ],
   "scenarios": {
     "bas": {
-      "wh": 1037.60750742,
-      "litres": 1.1413682581620002,
-      "g_co2e": 134.8889759646,
-      "wh_claude": 1004.60750742,
-      "litres_claude": 1.1050682581620002,
-      "g_claude": 130.59897596460002,
+      "wh": 1258.8906851400002,
+      "litres": 1.3847797536540003,
+      "g_co2e": 163.65578906820002,
+      "wh_claude": 1225.8906851400002,
+      "litres_claude": 1.3484797536540003,
+      "g_claude": 159.36578906820003,
       "wh_images": 33.0,
       "litres_images": 0.036300000000000006,
       "g_images": 4.29
     },
     "central": {
-      "wh": 1167.93546264,
-      "litres": 2.9198386566,
-      "g_co2e": 432.1361211768,
-      "wh_claude": 1095.93546264,
-      "litres_claude": 2.7398386566,
-      "g_claude": 405.4961211768,
+      "wh": 1409.3352928800002,
+      "litres": 3.5233382322000004,
+      "g_co2e": 521.4540583656001,
+      "wh_claude": 1337.3352928800002,
+      "litres_claude": 3.3433382322000007,
+      "g_claude": 494.8140583656001,
       "wh_images": 72.0,
       "litres_images": 0.18,
       "g_images": 26.64
     },
     "haut": {
-      "wh": 4658.4706104,
-      "litres": 19.565576563679997,
-      "g_co2e": 2096.31177468,
-      "wh_claude": 4298.4706104,
-      "litres_claude": 18.05357656368,
-      "g_claude": 1934.3117746799999,
+      "wh": 5608.7414568,
+      "litres": 23.556714118560002,
+      "g_co2e": 2523.9336555600003,
+      "wh_claude": 5248.7414568,
+      "litres_claude": 22.04471411856,
+      "g_claude": 2361.9336555600003,
       "wh_images": 360.0,
       "litres_images": 1.512,
       "g_images": 162.0
