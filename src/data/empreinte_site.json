@@ -1,0 +1,61 @@
+{
+  "methode": "v3",
+  "tokens_par_modele": {
+    "claude-opus-5-5": {
+      "input": 30,
+      "output": 9034,
+      "cache_read": 1149202,
+      "cache_write": 69038
+    },
+    "claude-sonnet-5-5": {
+      "input": 68,
+      "output": 28211,
+      "cache_read": 4486964,
+      "cache_write": 157604
+    }
+  },
+  "tokens_total": 5900151,
+  "requetes": 45,
+  "recherches_web": 1,
+  "declare": {},
+  "images": 0,
+  "tokens_images": [
+    0,
+    0
+  ],
+  "scenarios": {
+    "bas": {
+      "wh": 147.91394587200003,
+      "litres": 0.16270534045920004,
+      "g_co2e": 19.228812963360003,
+      "wh_claude": 147.91394587200003,
+      "litres_claude": 0.16270534045920004,
+      "g_claude": 19.228812963360003,
+      "wh_images": 0.0,
+      "litres_images": 0.0,
+      "g_images": 0.0
+    },
+    "central": {
+      "wh": 161.360668224,
+      "litres": 0.40340167056,
+      "g_co2e": 59.703447242879996,
+      "wh_claude": 161.360668224,
+      "litres_claude": 0.40340167056,
+      "g_claude": 59.703447242879996,
+      "wh_images": 0.0,
+      "litres_images": 0.0,
+      "g_images": 0.0
+    },
+    "haut": {
+      "wh": 634.9650566400001,
+      "litres": 2.666853237888,
+      "g_co2e": 285.73427548800004,
+      "wh_claude": 634.9650566400001,
+      "litres_claude": 2.666853237888,
+      "g_claude": 285.73427548800004,
+      "wh_images": 0.0,
+      "litres_images": 0.0,
+      "g_images": 0.0
+    }
+  }
+}

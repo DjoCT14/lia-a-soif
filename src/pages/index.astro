@@ -1,12 +1,15 @@
 ---
 import '../styles/global.css';
 import data from '../data/empreinte.json';
+import site from '../data/empreinte_site.json';
 
 const fr = (n: number, d = 0) => n.toLocaleString('fr-CH', { minimumFractionDigits: d, maximumFractionDigits: d });
 const s = data.scenarios;
 const tokensM = data.tokens_total / 1e6;
 const t = data.tokens_par_modele;
 const cacheLu = Object.values(t).reduce((a: number, m: any) => a + m.cache_read, 0);
+const sc = site.scenarios;
+const partSite = Math.round((sc.central.wh / s.central.wh) * 100);
 const partCache = Math.round((cacheLu / data.tokens_total) * 100);
 
 const gabarit = `Contexte : je suis étudiant·e en 3e année et je prépare un exposé oral de 5 minutes.
@@ -133,7 +136,8 @@ Texte : [coller le texte ici]`;
         <p class="note">Les chiffres sont mis à jour avant chaque présentation. Ils n'incluent pas l'usage d'IA hors outils mesurés tant qu'il n'est pas déclaré.</p>
         <details>
           <summary>Et ce site ?</summary>
-          <p style="margin-top:.75rem">Il a été créé avec Claude Code. Son empreinte propre sera ajoutée ici une fois la session de création mesurée. Côté poids : aucune image, aucune police téléchargée, aucun traceur, quelques ko de JavaScript pour le calculateur seulement. L'affichage sombre suit le réglage de ton appareil.</p>
+          <p style="margin-top:.75rem">Il a été créé avec Claude Code (conception, code et vérifications). Au 26 novembre 2026, sa création représente {fr(site.tokens_total / 1e6, 1)} millions de tokens et {site.requetes} requêtes : ≈ {fr(sc.central.wh)} Wh, ≈ {fr(sc.central.litres, 2)} L d'eau et ≈ {fr(sc.central.g_co2e)} g de CO₂e (fourchette {fr(sc.bas.litres, 2)} à {fr(sc.haut.litres, 1)} L), soit environ {partSite} % de la facture ci-dessus.</p>
+          <p>Côté poids : aucune image, aucune police téléchargée, aucun traceur, quelques ko de JavaScript pour le calculateur seulement. L'affichage sombre suit le réglage de ton appareil.</p>
         </details>
       </div>
     </section>
